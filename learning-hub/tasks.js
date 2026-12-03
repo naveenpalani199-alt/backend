@@ -117,6 +117,42 @@
             { id: "Task2.jsx", label: "Product Count", filename: "Task2.jsx", path: "../REACT/Day14/day14/src/components/Task2.jsx", kind: "react-component", previewUrl: "../REACT/Day14/day14-site/preview.html?task=2" },
             { id: "Task3.jsx", label: "useEffect Timer", filename: "Task3.jsx", path: "../REACT/Day14/day14/src/components/Task3.jsx", kind: "react-component", previewUrl: "../REACT/Day14/day14-site/preview.html?task=3" }
           ]
+        },
+        {
+          id: "Day16",
+          label: "Day 16",
+          tasks: [
+            { id: "Task1.jsx", label: "Fetch Products", filename: "Task1.jsx", path: "../REACT/Day16/day16/src/components/Task1.jsx", kind: "react-component", previewUrl: "../REACT/Day16/day16-site/preview.html?task=1" },
+            { id: "Task2.jsx", label: "Search Products", filename: "Task2.jsx", path: "../REACT/Day16/day16/src/components/Task2.jsx", kind: "react-component", previewUrl: "../REACT/Day16/day16-site/preview.html?task=2" },
+            { id: "Task3.jsx", label: "Sort Products by Price", filename: "Task3.jsx", path: "../REACT/Day16/day16/src/components/Task3.jsx", kind: "react-component", previewUrl: "../REACT/Day16/day16-site/preview.html?task=3" },
+            { id: "Task4.jsx", label: "Category Filter", filename: "Task4.jsx", path: "../REACT/Day16/day16/src/components/Task4.jsx", kind: "react-component", previewUrl: "../REACT/Day16/day16-site/preview.html?task=4" },
+            { id: "Task5.jsx", label: "Price Filter and Total Calculation", filename: "Task5.jsx", path: "../REACT/Day16/day16/src/components/Task5.jsx", kind: "react-component", previewUrl: "../REACT/Day16/day16-site/preview.html?task=5" }
+          ]
+        },
+        {
+          id: "Day18",
+          label: "Day 18",
+          tasks: [
+            { id: "Task1.jsx", label: "Student Form", filename: "Task1.jsx", path: "../REACT/Day18/day18/src/components/Task1.jsx", kind: "react-component", previewUrl: "../REACT/Day18/day18-site/preview.html?task=1" },
+            { id: "Task2.jsx", label: "Scroll to Content", filename: "Task2.jsx", path: "../REACT/Day18/day18/src/components/Task2.jsx", kind: "react-component", previewUrl: "../REACT/Day18/day18-site/preview.html?task=2" },
+            { id: "Task3.jsx", label: "Timer", filename: "Task3.jsx", path: "../REACT/Day18/day18/src/components/Task3.jsx", kind: "react-component", previewUrl: "../REACT/Day18/day18-site/preview.html?task=3" }
+          ]
+        },
+        {
+          id: "Day20",
+          label: "Day 20",
+          tasks: [
+            { id: "Task1.jsx", label: "Student Management System", filename: "Task1.jsx", path: "../REACT/Day20/day20/src/components/Task1.jsx", kind: "react-component", previewUrl: "../REACT/Day20/day20-site/preview.html?task=1" },
+            { id: "Task2.jsx", label: "Product Search and Filter", filename: "Task2.jsx", path: "../REACT/Day20/day20/src/components/Task2.jsx", kind: "react-component", previewUrl: "../REACT/Day20/day20-site/preview.html?task=2" },
+            { id: "Task3.jsx", label: "Stopwatch Application", filename: "Task3.jsx", path: "../REACT/Day20/day20/src/components/Task3.jsx", kind: "react-component", previewUrl: "../REACT/Day20/day20-site/preview.html?task=3" }
+          ]
+        },
+        {
+          id: "Day23",
+          label: "Day 23",
+          tasks: [
+            { id: "Task1.jsx", label: "Employee Management", filename: "Task1.jsx", path: "../REACT/Day23/day23/src/components/Task1.jsx", kind: "react-component", previewUrl: "../REACT/Day23/day23-site/preview.html?task=1" }
+          ]
         }
       ]
     },

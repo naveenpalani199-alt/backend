@@ -1,0 +1,12 @@
+import { createRoot } from 'react-dom/client'
+import Task1 from './components/Task1.jsx'
+import './index.css'
+
+const tasks = new Map([
+  ['1', Task1],
+])
+const Task = tasks.get(new URLSearchParams(window.location.search).get('task'))
+
+createRoot(document.getElementById('root')).render(
+  Task ? <main><Task /></main> : <p>Preview task not found.</p>,
+)
