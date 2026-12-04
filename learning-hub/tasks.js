@@ -151,7 +151,8 @@
           id: "Day23",
           label: "Day 23",
           tasks: [
-            { id: "Task1.jsx", label: "Employee Management", filename: "Task1.jsx", path: "../REACT/Day23/day23/src/components/Task1.jsx", kind: "react-component", previewUrl: "../REACT/Day23/day23-site/preview.html?task=1" }
+            { id: "Task1.jsx", label: "Employee Management", filename: "Task1.jsx", path: "../REACT/Day23/day23/src/components/Task1.jsx", kind: "react-component", previewUrl: "../REACT/Day23/day23-site/preview.html?task=1" },
+            { id: "Task2.jsx", label: "Product Management using useMemo", filename: "Task2.jsx", path: "../REACT/Day23/day23/src/components/Task2.jsx", kind: "react-component", previewUrl: "../REACT/Day23/day23-site/preview.html?task=2" }
           ]
         }
       ]

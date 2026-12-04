@@ -7,6 +7,7 @@ export default mergeConfig(projectConfig, defineConfig({
   build: {
     copyPublicDir: false,
     outDir: '../day23-site',
+    emptyOutDir: true,
     rolldownOptions: {
       input: fileURLToPath(new URL('./preview.html', import.meta.url)),
     },
