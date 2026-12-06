@@ -154,6 +154,14 @@
             { id: "Task1.jsx", label: "Employee Management", filename: "Task1.jsx", path: "../REACT/Day23/day23/src/components/Task1.jsx", kind: "react-component", previewUrl: "../REACT/Day23/day23-site/preview.html?task=1" },
             { id: "Task2.jsx", label: "Product Management using useMemo", filename: "Task2.jsx", path: "../REACT/Day23/day23/src/components/Task2.jsx", kind: "react-component", previewUrl: "../REACT/Day23/day23-site/preview.html?task=2" }
           ]
+        },
+        {
+          id: "Day24",
+          label: "Day 24",
+          tasks: [
+            { id: "Task1.jsx", label: "Product Management using useMemo", filename: "Task1.jsx", path: "../REACT/Day24/day24/src/components/Task1.jsx", kind: "react-component", previewUrl: "../REACT/Day24/day24-site/preview.html?task=1" },
+            { id: "Task2.jsx", label: "Counter Application using useCallback", filename: "Task2.jsx", path: "../REACT/Day24/day24/src/components/Task2.jsx", kind: "react-component", previewUrl: "../REACT/Day24/day24-site/preview.html?task=2" }
+          ]
         }
       ]
     },
