@@ -162,6 +162,34 @@
             { id: "Task1.jsx", label: "Product Management using useMemo", filename: "Task1.jsx", path: "../REACT/Day24/day24/src/components/Task1.jsx", kind: "react-component", previewUrl: "../REACT/Day24/day24-site/preview.html?task=1" },
             { id: "Task2.jsx", label: "Counter Application using useCallback", filename: "Task2.jsx", path: "../REACT/Day24/day24/src/components/Task2.jsx", kind: "react-component", previewUrl: "../REACT/Day24/day24-site/preview.html?task=2" }
           ]
+        },
+        {
+          id: "Day27",
+          label: "Day 27",
+          tasks: [
+            { id: "Task1.jsx", label: "Product Search and Filter", filename: "Task1.jsx", path: "../REACT/Day27/day27/src/components/Task1.jsx", kind: "react-component", previewUrl: "../REACT/Day27/day27-site/preview.html?task=1" },
+            {
+              id: "Task3.jsx", label: "Lazy-Loaded Quiz", filename: "Task3.jsx",
+              path: "../REACT/Day27/day27/src/components/Task3.jsx", kind: "react-component",
+              previewUrl: "../REACT/Day27/day27-site/preview.html?task=3",
+              additionalSources: [
+                { filename: "Quiz.jsx", path: "../REACT/Day27/day27/src/components/Quiz.jsx" }
+              ]
+            },
+            {
+              id: "Task5.jsx", label: "Shopping Cart with Lazy Checkout", filename: "Task5.jsx",
+              path: "../REACT/Day27/day27/src/components/Task5.jsx", kind: "react-component",
+              previewUrl: "../REACT/Day27/day27-site/preview.html?task=5", allowForms: true,
+              additionalSources: [
+                { filename: "CartContext.js", path: "../REACT/Day27/day27/src/components/CartContext.js" },
+                { filename: "CartProvider.jsx", path: "../REACT/Day27/day27/src/components/CartProvider.jsx" },
+                { filename: "Navbar.jsx", path: "../REACT/Day27/day27/src/components/Navbar.jsx" },
+                { filename: "Products.jsx", path: "../REACT/Day27/day27/src/components/Products.jsx" },
+                { filename: "Cart.jsx", path: "../REACT/Day27/day27/src/components/Cart.jsx" },
+                { filename: "Checkout.jsx", path: "../REACT/Day27/day27/src/components/Checkout.jsx" }
+              ]
+            }
+          ]
         }
       ]
     },
@@ -390,7 +418,8 @@
     const loading = element("div", "loading-state", "Loading the original React component…");
     app.appendChild(loading);
     try {
-      const sources = task.additionalSource ? [task, task.additionalSource] : [task];
+      const additionalSources = task.additionalSources || (task.additionalSource ? [task.additionalSource] : []);
+      const sources = [task, ...additionalSources];
       const sourceTexts = await Promise.all(sources.map(async function (source) {
         const response = await fetch(source.path);
         if (!response.ok) throw new Error(source.filename + " returned HTTP " + response.status + ".");
