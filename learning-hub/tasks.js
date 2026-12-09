@@ -190,6 +190,14 @@
               ]
             }
           ]
+        },
+        {
+          id: "Day28",
+          label: "Day 28",
+          tasks: [
+            { id: "Task1.jsx", label: "CRUD Application Using Local Storage", filename: "Task1.jsx", path: "../REACT/Day28/day28/src/components/Task1.jsx", kind: "react-component", previewUrl: "../REACT/Day28/day28-site/preview.html?task=1" },
+            { id: "Task2.jsx", label: "React Stopwatch Timer", filename: "Task2.jsx", path: "../REACT/Day28/day28/src/components/Task2.jsx", kind: "react-component", previewUrl: "../REACT/Day28/day28-site/preview.html?task=2" }
+          ]
         }
       ]
     },
