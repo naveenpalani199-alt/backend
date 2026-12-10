@@ -201,7 +201,35 @@
         }
       ]
     },
-    { id: "nodejs", name: "Node.js", symbol: "N", description: "Runtime and server-side JavaScript practice.", days: [] },
+    {
+      id: "nodejs",
+      name: "Node.js",
+      symbol: "N",
+      description: "Runtime and server-side JavaScript practice.",
+      days: [{
+        id: "Day1",
+        label: "Day 1",
+        tasks: [
+          { filename: "server.js", label: "HTTP Server Using node:http", route: "/", sampleOutput: "Hello, World!" },
+          { filename: "greet.js", label: "Greeting Function Using Named Export and Import", route: "/greet", sampleOutput: "Hello, Node.js!" },
+          { filename: "math.js", label: "Addition Function", route: "/add", sampleOutput: "Addition = 8" },
+          { filename: "number.js", label: "Even or Odd Function", route: "/even-odd", sampleOutput: "8 is Even\n7 is Odd" },
+          { filename: "calculator.js", label: "Multiple Named Exports Using Multiplication and Subtraction", route: "/calculator", sampleOutput: "Multiplication = 24, Subtraction = 5" }
+        ].map(function (task) {
+          const directory = "../NODE/Server/";
+          const supportFiles = task.filename === "server.js" ? ["package.json"] : ["server.js", "package.json"];
+          return {
+            ...task,
+            id: task.filename,
+            kind: "node-task",
+            path: directory + task.filename,
+            additionalSources: supportFiles.map(function (filename) {
+              return { filename, path: directory + filename };
+            })
+          };
+        })
+      }]
+    },
     { id: "expressjs", name: "Express.js", symbol: "Ex", description: "Web framework exercises and API practice.", days: [] },
     { id: "mongodb", name: "MongoDB", symbol: "DB", description: "Database and data modeling practice.", days: [] }
   ];
@@ -421,9 +449,36 @@
     }
   }
 
-  async function renderReactComponentResource(tech, day, task, version) {
+  function renderNodeSample(task) {
+    const panel = element("section", "panel");
+    const header = element("div", "panel-header");
+    const heading = element("div", "panel-heading");
+    heading.appendChild(element("strong", "", "Verified Sample Output"));
+    heading.appendChild(element("span", "", "HTTP 200 · GET " + task.route));
+    header.appendChild(heading);
+    panel.appendChild(header);
+
+    const content = element("div", "react-project-content");
+    content.appendChild(element("p", "project-status", "GitHub Pages displays the saved response. Run the server locally to make a live request."));
+    const output = element("pre", "command-block");
+    output.appendChild(element("code", "", task.sampleOutput));
+    content.appendChild(output);
+    content.appendChild(element("p", "command-caption", "With Node.js installed, run these commands from the repository root:"));
+    const start = element("pre", "command-block");
+    start.appendChild(element("code", "", "cd NODE/Server\nnpm start"));
+    content.appendChild(start);
+    content.appendChild(element("p", "command-caption", "Open this address in your browser while the server is running:"));
+    const address = element("pre", "command-block");
+    address.appendChild(element("code", "", "http://localhost:3000" + task.route));
+    content.appendChild(address);
+    panel.appendChild(content);
+    return panel;
+  }
+
+  async function renderCodeTask(tech, day, task, version) {
     addTaskHeading(tech, day, task);
-    const loading = element("div", "loading-state", "Loading the original React component…");
+    const isNodeTask = task.kind === "node-task";
+    const loading = element("div", "loading-state", isNodeTask ? "Loading the Node.js source…" : "Loading the original React component…");
     app.appendChild(loading);
     try {
       const additionalSources = task.additionalSources || (task.additionalSource ? [task.additionalSource] : []);
@@ -458,6 +513,12 @@
       });
       grid.appendChild(sourcePanel);
 
+      if (isNodeTask) {
+        grid.appendChild(renderNodeSample(task));
+        app.appendChild(grid);
+        return;
+      }
+
       const previewPanel = element("section", "panel");
       const previewHeader = element("div", "panel-header");
       const previewHeading = element("div", "panel-heading");
@@ -479,7 +540,9 @@
     } catch (error) {
       if (version !== renderVersion) return;
       loading.className = "error-state";
-      loading.replaceChildren(element("strong", "", "React component could not be loaded"), document.createTextNode(error.message + " Make sure the Hub is served over HTTP and the source files and preview site exist."));
+      const title = isNodeTask ? "Node.js source could not be loaded" : "React component could not be loaded";
+      const hint = isNodeTask ? " Make sure the Hub is served over HTTP and the source files exist." : " Make sure the Hub is served over HTTP and the source files and preview site exist.";
+      loading.replaceChildren(element("strong", "", title), document.createTextNode(error.message + hint));
     }
   }
 
@@ -551,7 +614,7 @@
       ? { label: taskLabel(registeredTask), filename: registeredTask, path: "../JS/" + day.id + "/" + registeredTask, kind: "html" }
       : registeredTask;
     if (task.kind === "text" || task.kind === "image") return renderReactResource(tech, day, task, version);
-    if (task.kind === "react-component") return renderReactComponentResource(tech, day, task, version);
+    if (task.kind === "react-component" || task.kind === "node-task") return renderCodeTask(tech, day, task, version);
     if (task.kind === "react-project") return renderReactProject(tech, day, task, version);
 
     const heading = addTaskHeading(tech, day, task);
