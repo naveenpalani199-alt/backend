@@ -3,6 +3,22 @@
 
   const app = document.getElementById("app");
   const taskFilesDay1 = ["Task1.html", "Task2.html", "Task3.html", "Task4.html", "Task5.html", "Task6.html", "Task7.html", "Task8.html", "Task9.html", "Task10.html"];
+
+  function nodeTask(day, filename, label, supportFiles, commands, samples) {
+    const directory = "../NODE/" + day + "/server/";
+    return {
+      id: filename,
+      filename,
+      label,
+      kind: "node-task",
+      path: directory + filename,
+      additionalSources: supportFiles.map((name) => ({ filename: name, path: directory + name })),
+      commands: "cd NODE/" + day + "/server\n" + commands,
+      samples
+    };
+  }
+
+  const expressCommands = 'npm ci\nif (-not (Test-Path .env)) { Copy-Item .env.example .env }\nnpm run dev';
   const taskFilesDay3 = ["Task1.html", "Task2.html", "Task3.html", "Task4.html", "Task5.html", "Task6.html", "Task7.html", "Task8.html", "Task9.html", "Task10.html", "Task11.html", "Task12.html", "Task13.html", "Task14.html", "Task15.html"];
   const taskFilesDay5 = ["Task1.html", "Task2.html", "Task3.html", "Task4.html", "Task5.html", "Task6.html", "Task7.html", "Task8.html", "Task9.html", "Task10.html"];
   const taskFilesDay7 = ["Task1.html", "Task2.html", "Task3.html", "Task4.html", "Task5.html", "Task6.html"];
@@ -228,6 +244,33 @@
             })
           };
         })
+      }, {
+        id: "Day2",
+        label: "Day 2 — Built-in Modules",
+        tasks: [
+          nodeTask("Day2", "Task1.js", "Task 1 — Path · File Path Details", ["package.json"], "node Task1.js", [
+            { label: "Terminal output (Windows path separators)", body: "documents\\reports\\students.csv\ndocuments\\reports\nstudents.csv\n.csv" }
+          ]),
+          nodeTask("Day2", "Task2.js", "Task 2 — FS · File System CRUD", ["package.json"], "node Task2.js", [
+            { label: "Terminal output", body: "Name: Arun\nName: Arun\nCourse: MERN\nFile deleted successfully" }
+          ]),
+          nodeTask("Day2", "Task3.js", "Task 3 — OS · System Information", ["package.json"], "node Task3.js", [
+            { label: "Fictional terminal output", body: "Platform: linux\nMachine Name: example-workstation\nHome Directory: /home/example\nTotal RAM: 16.00 GiB\nFree RAM: 8.25 GiB" }
+          ])
+        ]
+      }, {
+        id: "Day3",
+        label: "Day 3 — Express.js",
+        tasks: [
+          nodeTask("Day3", "index.js", "Task 1 — Express Server Running", ["package.json"], expressCommands, [
+            { route: "/", body: "Express Server Running" }
+          ]),
+          nodeTask("Day3", "fs.js", "Task 2 — FS, Path and OS Arrow Functions", ["path.js", "os.js", "index.js", "package.json"], expressCommands, [
+            { route: "/file", body: JSON.stringify({ original: "Name: Arun", updated: "Name: Arun\nCourse: MERN", message: "File deleted successfully" }, null, 2) },
+            { route: "/path", label: "Windows path separators", body: JSON.stringify({ fullPath: "documents\\reports\\students.csv", parentFolder: "documents\\reports", fileName: "students.csv", extension: ".csv" }, null, 2) },
+            { route: "/os", label: "Fictional system information", body: JSON.stringify({ platform: "linux", machineName: "example-workstation", homeDirectory: "/home/example", totalRAM: "16.00 GiB", freeRAM: "8.25 GiB" }, null, 2) }
+          ])
+        ]
       }]
     },
     { id: "expressjs", name: "Express.js", symbol: "Ex", description: "Web framework exercises and API practice.", days: [] },
@@ -450,6 +493,40 @@
   }
 
   function renderNodeSample(task) {
+    if (task.samples) {
+      const panel = element("section", "panel");
+      const header = element("div", "panel-header");
+      header.appendChild(element("strong", "", "Sample Outputs"));
+      panel.appendChild(header);
+
+      const content = element("div", "react-project-content");
+      const isExpress = task.samples.some((sample) => sample.route);
+      content.appendChild(element("p", "project-status", isExpress
+        ? "GitHub Pages serves these static examples. Run Express locally for live responses."
+        : "GitHub Pages displays these examples. Run the script locally to see its output."));
+      for (const sample of task.samples) {
+        const label = sample.route
+          ? "HTTP 200 · GET " + sample.route + (sample.label ? " · " + sample.label : "")
+          : sample.label;
+        content.appendChild(element("p", "command-caption", label));
+        const output = element("pre", "command-block");
+        output.appendChild(element("code", "", sample.body));
+        content.appendChild(output);
+      }
+      content.appendChild(element("p", "command-caption", "Run these PowerShell commands from the repository root with Node.js installed."));
+      const command = element("pre", "command-block");
+      command.appendChild(element("code", "", task.commands));
+      content.appendChild(command);
+      if (isExpress) {
+        content.appendChild(element("p", "command-caption", "You can use npm start in place of npm run dev. Open these addresses while the server is running."));
+        const addresses = element("pre", "command-block");
+        addresses.appendChild(element("code", "", task.samples.map((sample) => "http://127.0.0.1:5000" + sample.route).join("\n")));
+        content.appendChild(addresses);
+      }
+      panel.appendChild(content);
+      return panel;
+    }
+
     const panel = element("section", "panel");
     const header = element("div", "panel-header");
     const heading = element("div", "panel-heading");
