@@ -5,7 +5,8 @@
   const taskFilesDay1 = ["Task1.html", "Task2.html", "Task3.html", "Task4.html", "Task5.html", "Task6.html", "Task7.html", "Task8.html", "Task9.html", "Task10.html"];
 
   function nodeTask(day, filename, label, supportFiles, commands, samples) {
-    const directory = "../NODE/" + day + "/server/";
+    const folder = "NODE/" + day + (day === "Day4" ? "" : "/server");
+    const directory = "../" + folder + "/";
     return {
       id: filename,
       filename,
@@ -13,12 +14,29 @@
       kind: "node-task",
       path: directory + filename,
       additionalSources: supportFiles.map((name) => ({ filename: name, path: directory + name })),
-      commands: "cd NODE/" + day + "/server\n" + commands,
+      commands: "cd " + folder + "\n" + commands,
       samples
     };
   }
 
   const expressCommands = 'npm ci\nif (-not (Test-Path .env)) { Copy-Item .env.example .env }\nnpm run dev';
+  const students = [{ id: 1, name: "Arun" }, { id: 2, name: "Priya" }];
+  const newStudent = { id: 3, name: "Ravi" };
+  const products = [
+    { id: 1, name: "Samsung", category: "mobile" },
+    { id: 2, name: "Dell", category: "laptop" },
+    { id: 3, name: "Apple", category: "mobile" }
+  ];
+  const newProduct = { id: 4, name: "Lenovo", category: "laptop" };
+
+  function apiSample(method, route, response, data) {
+    const request = "Invoke-RestMethod -Method " + method + " -Uri 'http://127.0.0.1:5000" + route + "'";
+    return {
+      method, route,
+      request: data ? request + " -ContentType 'application/json' -Body '" + JSON.stringify(data) + "'" : request,
+      body: JSON.stringify(response, null, 2)
+    };
+  }
   const taskFilesDay3 = ["Task1.html", "Task2.html", "Task3.html", "Task4.html", "Task5.html", "Task6.html", "Task7.html", "Task8.html", "Task9.html", "Task10.html", "Task11.html", "Task12.html", "Task13.html", "Task14.html", "Task15.html"];
   const taskFilesDay5 = ["Task1.html", "Task2.html", "Task3.html", "Task4.html", "Task5.html", "Task6.html", "Task7.html", "Task8.html", "Task9.html", "Task10.html"];
   const taskFilesDay7 = ["Task1.html", "Task2.html", "Task3.html", "Task4.html", "Task5.html", "Task6.html"];
@@ -271,6 +289,23 @@
             { route: "/os", label: "Fictional system information", body: JSON.stringify({ platform: "linux", machineName: "example-workstation", homeDirectory: "/home/example", totalRAM: "16.00 GiB", freeRAM: "8.25 GiB" }, null, 2) }
           ])
         ]
+      }, {
+        id: "Day4",
+        label: "Day 4 — Express Routes",
+        tasks: [
+          nodeTask("Day4", "routes/route.js", "Task 1: Student Routes", ["index.js", "routes/productRoutes.js", "package.json"], expressCommands, [
+            apiSample("GET", "/students", students),
+            apiSample("POST", "/students", [...students, newStudent], newStudent),
+            apiSample("GET", "/students/3", newStudent),
+            apiSample("DELETE", "/students/3", students)
+          ]),
+          nodeTask("Day4", "routes/productRoutes.js", "Task 2: Product Routes", ["index.js", "routes/route.js", "package.json"], expressCommands, [
+            apiSample("GET", "/products", products),
+            apiSample("GET", "/products/2", products[1]),
+            apiSample("GET", "/products?category=mobile", [products[0], products[2]]),
+            apiSample("POST", "/products", [...products, newProduct], newProduct)
+          ])
+        ]
       }]
     },
     { id: "expressjs", name: "Express.js", symbol: "Ex", description: "Web framework exercises and API practice.", days: [] },
@@ -504,8 +539,16 @@
       content.appendChild(element("p", "project-status", isExpress
         ? "GitHub Pages serves these static examples. Run Express locally for live responses."
         : "GitHub Pages displays these examples. Run the script locally to see its output."));
+      const hasRequests = task.samples.some((sample) => sample.request);
+      if (hasRequests) {
+        content.appendChild(element("p", "command-caption", "Start the server using the commands below. In a second PowerShell window, try these requests in order. Restarting resets the data."));
+      }
       for (const sample of task.samples) {
-        const label = sample.route
+        if (sample.request) {
+          content.appendChild(element("p", "command-caption", "Sample request · " + sample.method + " " + sample.route));
+          content.appendChild(element("pre", "command-block", sample.request));
+        }
+        const label = sample.request ? "Sample JSON response · HTTP 200" : sample.route
           ? "HTTP 200 · GET " + sample.route + (sample.label ? " · " + sample.label : "")
           : sample.label;
         content.appendChild(element("p", "command-caption", label));
@@ -517,7 +560,9 @@
       const command = element("pre", "command-block");
       command.appendChild(element("code", "", task.commands));
       content.appendChild(command);
-      if (isExpress) {
+      if (hasRequests) {
+        content.appendChild(element("p", "command-caption", "Use npm start for a normal run or npm run dev for automatic restarts. The example .env file sets PORT=5000."));
+      } else if (isExpress) {
         content.appendChild(element("p", "command-caption", "You can use npm start in place of npm run dev. Open these addresses while the server is running."));
         const addresses = element("pre", "command-block");
         addresses.appendChild(element("code", "", task.samples.map((sample) => "http://127.0.0.1:5000" + sample.route).join("\n")));
