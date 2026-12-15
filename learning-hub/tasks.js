@@ -395,8 +395,8 @@
   function renderHome() {
     const hero = element("section", "hero");
     const heroCopy = element("div", "");
-    heroCopy.appendChild(element("p", "eyebrow", "YOUR PRACTICE SPACE"));
-    heroCopy.appendChild(element("h1", "", "Build your backend skills"));
+    heroCopy.appendChild(element("p", "eyebrow", "My backend space"));
+    heroCopy.appendChild(element("h1", "", "To build backend skills"));
     heroCopy.appendChild(element("p", "hero-copy", "Choose a technology to explore the learning tasks currently available in your project."));
     hero.appendChild(heroCopy);
     const stat = element("div", "hero-stat");
