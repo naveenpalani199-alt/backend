@@ -29,10 +29,18 @@
   ];
   const newProduct = { id: 4, name: "Lenovo", category: "laptop" };
 
-  function apiSample(method, route, response, data) {
+  const day5Commands = 'npm ci\n$env:PORT = "5000"\nnpm run ';
+  const day5Students = [
+    { id: 1, name: "Arun", course: "React" },
+    { id: 2, name: "Priya", course: "MERN" },
+    { id: 3, name: "Karthik", course: "Node.js" }
+  ];
+  const postedStudent = { name: "Ravi", age: 21, course: "Node.js" };
+
+  function apiSample(method, route, response, data, status = 200) {
     const request = "Invoke-RestMethod -Method " + method + " -Uri 'http://127.0.0.1:5000" + route + "'";
     return {
-      method, route,
+      method, route, status, data,
       request: data ? request + " -ContentType 'application/json' -Body '" + JSON.stringify(data) + "'" : request,
       body: JSON.stringify(response, null, 2)
     };
@@ -306,6 +314,18 @@
             apiSample("POST", "/products", [...products, newProduct], newProduct)
           ])
         ]
+      }, {
+        id: "Day5",
+        label: "Day 5 — Student GET and POST APIs",
+        tasks: [
+          nodeTask("Day5", "Task1.js", "Task 1 — Student GET API", ["package.json"], day5Commands + "task1", [
+            apiSample("GET", "/students", day5Students),
+            apiSample("GET", "/students/2", day5Students[1])
+          ]),
+          nodeTask("Day5", "Task2.js", "Task 2 — Student POST API", ["package.json"], day5Commands + "task2", [
+            apiSample("POST", "/students", { message: "Student received successfully", student: postedStudent }, postedStudent, 201)
+          ])
+        ]
       }]
     },
     { id: "expressjs", name: "Express.js", symbol: "Ex", description: "Web framework exercises and API practice.", days: [] },
@@ -540,15 +560,28 @@
         ? "GitHub Pages serves these static examples. Run Express locally for live responses."
         : "GitHub Pages displays these examples. Run the script locally to see its output."));
       const hasRequests = task.samples.some((sample) => sample.request);
-      if (hasRequests) {
+      const isDay5 = task.path.startsWith("../NODE/Day5/");
+      if (isDay5) {
+        content.appendChild(element("p", "command-caption", "GitHub Pages cannot run Node.js servers. Start this task locally with the commands below. In Thunder Client, select New Request and use the method and URL shown for each example."));
+      } else if (hasRequests) {
         content.appendChild(element("p", "command-caption", "Start the server using the commands below. In a second PowerShell window, try these requests in order. Restarting resets the data."));
       }
       for (const sample of task.samples) {
         if (sample.request) {
           content.appendChild(element("p", "command-caption", "Sample request · " + sample.method + " " + sample.route));
-          content.appendChild(element("pre", "command-block", sample.request));
+          if (isDay5) {
+            content.appendChild(element("pre", "command-block", "http://127.0.0.1:5000" + sample.route));
+            if (sample.data) {
+              content.appendChild(element("p", "command-caption", "Select Body → JSON, paste this request body and click Send."));
+              content.appendChild(element("pre", "command-block", JSON.stringify(sample.data, null, 2)));
+            } else {
+              content.appendChild(element("p", "command-caption", "Leave the body empty and click Send."));
+            }
+          } else {
+            content.appendChild(element("pre", "command-block", sample.request));
+          }
         }
-        const label = sample.request ? "Sample JSON response · HTTP 200" : sample.route
+        const label = sample.request ? "Sample JSON response · HTTP " + sample.status : sample.route
           ? "HTTP 200 · GET " + sample.route + (sample.label ? " · " + sample.label : "")
           : sample.label;
         content.appendChild(element("p", "command-caption", label));
@@ -560,7 +593,9 @@
       const command = element("pre", "command-block");
       command.appendChild(element("code", "", task.commands));
       content.appendChild(command);
-      if (hasRequests) {
+      if (isDay5) {
+        content.appendChild(element("p", "command-caption", "Both tasks use port 5000. Press Ctrl+C to stop one before starting the other."));
+      } else if (hasRequests) {
         content.appendChild(element("p", "command-caption", "Use npm start for a normal run or npm run dev for automatic restarts. The example .env file sets PORT=5000."));
       } else if (isExpress) {
         content.appendChild(element("p", "command-caption", "You can use npm start in place of npm run dev. Open these addresses while the server is running."));
