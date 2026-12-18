@@ -37,6 +37,19 @@
   ];
   const postedStudent = { name: "Ravi", age: 21, course: "Node.js" };
 
+  function mongoTask(number, model, data) {
+    const key = model.toLowerCase();
+    const response = {
+      message: model + " added successfully",
+      [key]: { ...data, _id: "67501a2bc4d5e6f78901234" + number, __v: 0 }
+    };
+    return nodeTask("Day8", "models/" + model + ".js",
+      "Task " + number + " — " + model + " Management System",
+      ["index.js", "package.json"],
+      'npm ci\n$env:PORT = "5000"\n$env:MONGODB_URI = "mongodb://127.0.0.1:27017/day8_practice"\nnpm start',
+      [apiSample("POST", "/" + key + "s", response, data, 201)]);
+  }
+
   function apiSample(method, route, response, data, status = 200) {
     const request = "Invoke-RestMethod -Method " + method + " -Uri 'http://127.0.0.1:5000" + route + "'";
     return {
@@ -326,6 +339,22 @@
             apiSample("POST", "/students", { message: "Student received successfully", student: postedStudent }, postedStudent, 201)
           ])
         ]
+      }, {
+        id: "Day8",
+        label: "Day 8 — MongoDB and Mongoose",
+        tasks: [
+          mongoTask(1, "Student", {
+            name: "Priya", email: "priya@example.com", age: 21, course: "MERN",
+            skills: ["JavaScript", "MongoDB"], admissionDate: "2026-06-01T00:00:00.000Z"
+          }),
+          mongoTask(2, "Product", {
+            productName: "Keyboard", price: 1200, category: "Electronics", stock: 25, rating: 4.5
+          }),
+          mongoTask(3, "Employee", {
+            name: "Arun", department: "Engineering", salary: 55000,
+            skills: ["Node.js", "Express"], employmentStatus: "Full-time"
+          })
+        ]
       }]
     },
     { id: "expressjs", name: "Express.js", symbol: "Ex", description: "Web framework exercises and API practice.", days: [] },
@@ -561,7 +590,10 @@
         : "GitHub Pages displays these examples. Run the script locally to see its output."));
       const hasRequests = task.samples.some((sample) => sample.request);
       const isDay5 = task.path.startsWith("../NODE/Day5/");
-      if (isDay5) {
+      const isDay8 = task.path.startsWith("../NODE/Day8/");
+      if (isDay8) {
+        content.appendChild(element("p", "command-caption", "GitHub Pages cannot run Node.js or MongoDB. Start MongoDB Community Server locally on port 27017, then run the commands below in a new PowerShell window. Wait for the connection message and server URL. In Thunder Client, choose New Request → POST."));
+      } else if (isDay5) {
         content.appendChild(element("p", "command-caption", "GitHub Pages cannot run Node.js servers. Start this task locally with the commands below. In Thunder Client, select New Request and use the method and URL shown for each example."));
       } else if (hasRequests) {
         content.appendChild(element("p", "command-caption", "Start the server using the commands below. In a second PowerShell window, try these requests in order. Restarting resets the data."));
@@ -569,7 +601,7 @@
       for (const sample of task.samples) {
         if (sample.request) {
           content.appendChild(element("p", "command-caption", "Sample request · " + sample.method + " " + sample.route));
-          if (isDay5) {
+          if (isDay5 || isDay8) {
             content.appendChild(element("pre", "command-block", "http://127.0.0.1:5000" + sample.route));
             if (sample.data) {
               content.appendChild(element("p", "command-caption", "Select Body → JSON, paste this request body and click Send."));
@@ -581,7 +613,7 @@
             content.appendChild(element("pre", "command-block", sample.request));
           }
         }
-        const label = sample.request ? "Sample JSON response · HTTP " + sample.status : sample.route
+        const label = isDay8 ? "Static example response · HTTP 201 Created" : sample.request ? "Sample JSON response · HTTP " + sample.status : sample.route
           ? "HTTP 200 · GET " + sample.route + (sample.label ? " · " + sample.label : "")
           : sample.label;
         content.appendChild(element("p", "command-caption", label));
@@ -593,7 +625,9 @@
       const command = element("pre", "command-block");
       command.appendChild(element("code", "", task.commands));
       content.appendChild(command);
-      if (isDay5) {
+      if (isDay8) {
+        content.appendChild(element("p", "command-caption", "These settings match .env.example and override .env for this session. Each POST saves a new document in day8_practice with a unique _id. All three routes share one server. Use Ctrl+C to stop it or npm run dev for automatic restarts."));
+      } else if (isDay5) {
         content.appendChild(element("p", "command-caption", "Both tasks use port 5000. Press Ctrl+C to stop one before starting the other."));
       } else if (hasRequests) {
         content.appendChild(element("p", "command-caption", "Use npm start for a normal run or npm run dev for automatic restarts. The example .env file sets PORT=5000."));
