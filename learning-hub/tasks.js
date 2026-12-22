@@ -20,6 +20,20 @@
   }
 
   const expressCommands = 'npm ci\nif (-not (Test-Path .env)) { Copy-Item .env.example .env }\nnpm run dev';
+  // Recorded in one isolated CRUD run. Preserve the response field order.
+  const addRequest = { name: "Sample Student", email: "student@example.com", age: 20, course: "Node.js", skills: ["Express"] };
+  const studentId = "6b2a9f44e4fd134a4cfe0e8a";
+  const metadata = { admissionDate: "2026-12-22T16:03:16.018Z", __v: 0 };
+  const readStudent = { _id: studentId, ...addRequest, ...metadata };
+
+  function studentTask(id, label, method, route, data, status, response) {
+    const task = nodeTask("Day9", "controller/studentController.js", label,
+      ["routes/studentRoutes.js", "models/student.js", "config/db.js", "index.js", "package.json"],
+      'npm ci\n$env:PORT = "5000"\n$env:MONGODB_URI = "mongodb://127.0.0.1:27017/day9_practice"\nnpm start',
+      [{ request: true, method, route, data, status, body: JSON.stringify(response, null, 2) }]);
+    return { ...task, id };
+  }
+
   const students = [{ id: 1, name: "Arun" }, { id: 2, name: "Priya" }];
   const newStudent = { id: 3, name: "Ravi" };
   const products = [
@@ -355,6 +369,23 @@
             skills: ["Node.js", "Express"], employmentStatus: "Full-time"
           })
         ]
+      }, {
+        id: "Day9",
+        label: "Day 9 — Student CRUD with Express, MongoDB, Mongoose and MVC",
+        tasks: [
+          studentTask("add", "Add Student", "POST", "/add", addRequest, "201 Created", {
+            message: "Student added successfully",
+            student: { ...addRequest, _id: studentId, ...metadata }
+          }),
+          studentTask("read", "Read Students", "GET", "/read", null, "200 OK", [readStudent]),
+          studentTask("update", "Update Student", "PUT", "/update/" + studentId, { age: 21 }, "200 OK", {
+            message: "Student updated successfully",
+            student: { ...readStudent, age: 21 }
+          }),
+          studentTask("delete", "Delete Student", "DELETE", "/delete/" + studentId, null, "200 OK", {
+            message: "Student deleted successfully"
+          })
+        ]
       }]
     },
     { id: "expressjs", name: "Express.js", symbol: "Ex", description: "Web framework exercises and API practice.", days: [] },
@@ -591,7 +622,10 @@
       const hasRequests = task.samples.some((sample) => sample.request);
       const isDay5 = task.path.startsWith("../NODE/Day5/");
       const isDay8 = task.path.startsWith("../NODE/Day8/");
-      if (isDay8) {
+      const isDay9 = task.path.startsWith("../NODE/Day9/");
+      if (isDay9) {
+        content.appendChild(element("p", "command-caption", "GitHub Pages only displays recorded samples. Start MongoDB locally on port 27017 and run the commands below once. In Thunder Client, add a student first, then use the returned _id for update and delete."));
+      } else if (isDay8) {
         content.appendChild(element("p", "command-caption", "GitHub Pages cannot run Node.js or MongoDB. Start MongoDB Community Server locally on port 27017, then run the commands below in a new PowerShell window. Wait for the connection message and server URL. In Thunder Client, choose New Request → POST."));
       } else if (isDay5) {
         content.appendChild(element("p", "command-caption", "GitHub Pages cannot run Node.js servers. Start this task locally with the commands below. In Thunder Client, select New Request and use the method and URL shown for each example."));
@@ -601,7 +635,7 @@
       for (const sample of task.samples) {
         if (sample.request) {
           content.appendChild(element("p", "command-caption", "Sample request · " + sample.method + " " + sample.route));
-          if (isDay5 || isDay8) {
+          if (isDay5 || isDay8 || isDay9) {
             content.appendChild(element("pre", "command-block", "http://127.0.0.1:5000" + sample.route));
             if (sample.data) {
               content.appendChild(element("p", "command-caption", "Select Body → JSON, paste this request body and click Send."));
@@ -613,7 +647,8 @@
             content.appendChild(element("pre", "command-block", sample.request));
           }
         }
-        const label = isDay8 ? "Static example response · HTTP 201 Created" : sample.request ? "Sample JSON response · HTTP " + sample.status : sample.route
+        const label = isDay9 ? "Verified sample response · HTTP " + sample.status
+          : isDay8 ? "Static example response · HTTP 201 Created" : sample.request ? "Sample JSON response · HTTP " + sample.status : sample.route
           ? "HTTP 200 · GET " + sample.route + (sample.label ? " · " + sample.label : "")
           : sample.label;
         content.appendChild(element("p", "command-caption", label));
@@ -625,7 +660,9 @@
       const command = element("pre", "command-block");
       command.appendChild(element("code", "", task.commands));
       content.appendChild(command);
-      if (isDay8) {
+      if (isDay9) {
+        content.appendChild(element("p", "command-caption", "All four requests use the same Express server. Changes persist in day9_practice after you stop the server with Ctrl+C."));
+      } else if (isDay8) {
         content.appendChild(element("p", "command-caption", "These settings match .env.example and override .env for this session. Each POST saves a new document in day8_practice with a unique _id. All three routes share one server. Use Ctrl+C to stop it or npm run dev for automatic restarts."));
       } else if (isDay5) {
         content.appendChild(element("p", "command-caption", "Both tasks use port 5000. Press Ctrl+C to stop one before starting the other."));

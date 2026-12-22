@@ -1,0 +1,20 @@
+import express from "express";
+
+import {
+    addStudent,
+    getStudents,
+    updateStudent,
+    deleteStudent
+} from "../controller/studentController.js";
+
+const router = express.Router();
+
+router.post("/add", addStudent);
+
+router.get("/read", getStudents);
+
+router.put("/update/:id", updateStudent);
+
+router.delete("/delete/:id", deleteStudent);
+
+export default router;
