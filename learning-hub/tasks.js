@@ -386,6 +386,26 @@
             message: "Student deleted successfully"
           })
         ]
+      }, {
+        id: "Day10",
+        label: "Day 10 — Password hashing with bcrypt",
+        tasks: [
+          nodeTask("Day10", "index.js", "Task 1 — Project Setup and bcrypt Configuration",
+            ["package.json"], "npm ci\nnode index.js", [
+              {
+                label: "Recorded terminal output · node index.js",
+                body: "Salt Rounds: 10\nHashed Password: $2b$10$QowMX2zLxKxnDkUAl./wL.d1Q74ZJ1fqb5K5js7aZaw077R3bdm4a\nPassword Matched: true"
+              }
+            ]),
+          nodeTask("Day10", "task2.js", "Task 2 — Initialize Project and Install bcrypt",
+            ["package.json"], "npm ci\nnpm pkg get dependencies.bcrypt\nnode task2.js", [
+              { label: "Recorded dependency · npm pkg get dependencies.bcrypt", body: "^6.0.0" },
+              {
+                label: "Recorded terminal output · node task2.js",
+                body: "Node.js Project Initialized Successfully\nbcrypt Installed Successfully\nbcrypt hash function: function"
+              }
+            ])
+        ]
       }]
     },
     { id: "expressjs", name: "Express.js", symbol: "Ex", description: "Web framework exercises and API practice.", days: [] },
@@ -623,7 +643,17 @@
       const isDay5 = task.path.startsWith("../NODE/Day5/");
       const isDay8 = task.path.startsWith("../NODE/Day8/");
       const isDay9 = task.path.startsWith("../NODE/Day9/");
-      if (isDay9) {
+      if (task.path.startsWith("../NODE/Day10/")) {
+        if (task.filename === "index.js") {
+          content.appendChild(element("p", "command-caption", "Use only a demo password here. Before saving a password, hash it and store only the result. If the database leaks, an attacker must guess passwords instead of reading them directly."));
+          content.appendChild(element("p", "command-caption", "With saltRounds set to 10, bcrypt generates a fresh random salt for each hash. The same password produces a different hash on each run. bcrypt.compare reads the salt and cost from the stored hash to verify the password."));
+          content.appendChild(element("p", "command-caption", "The cost controls how much work bcrypt does. Raising it from 10 to 11 roughly doubles the work for each guess and each login. Lower costs speed up logins but also make guessing faster."));
+        } else {
+          content.appendChild(element("p", "command-caption", "For a new project, run these commands in an empty folder. npm init -y creates package.json with defaults. npm install bcrypt adds the dependency. Set the module type so the original import works."));
+          content.appendChild(element("pre", "command-block", "npm init -y\nnpm install bcrypt\nnpm pkg set type=module"));
+          content.appendChild(element("p", "command-caption", "The existing project already has package.json and a lockfile. npm ci installs the locked versions. Check dependencies.bcrypt for the declared range. The script’s final line confirms that the imported bcrypt.hash is a function."));
+        }
+      } else if (isDay9) {
         content.appendChild(element("p", "command-caption", "GitHub Pages only displays recorded samples. Start MongoDB locally on port 27017 and run the commands below once. In Thunder Client, add a student first, then use the returned _id for update and delete."));
       } else if (isDay8) {
         content.appendChild(element("p", "command-caption", "GitHub Pages cannot run Node.js or MongoDB. Start MongoDB Community Server locally on port 27017, then run the commands below in a new PowerShell window. Wait for the connection message and server URL. In Thunder Client, choose New Request → POST."));
