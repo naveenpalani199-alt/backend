@@ -77,6 +77,17 @@
   const taskFilesDay7 = ["Task1.html", "Task2.html", "Task3.html", "Task4.html", "Task5.html", "Task6.html"];
 
   // This registry reflects the task files actually present in JS/. Update it when new files are added.
+  const day12Root = "../NODE/Day12/";
+  const day12Files = [
+    "client/client/src/App.jsx", "client/client/src/components/StudentForm.jsx",
+    "client/client/src/components/StudentList.jsx", "client/client/src/main.jsx",
+    "client/client/src/index.css", "client/client/src/App.css", "client/client/package.json",
+    "server/index.js", "server/config/db.js", "server/models/studentModel.js",
+    "server/controllers/studentController.js", "server/routes/studentRoutes.js", "server/package.json"
+  ];
+  const day12Input = { name: "Demo Student", email: "demo@example.com", age: 20, course: "React" };
+  const day12Id = "6b3273a836d1c53758b18885";
+  const day12Record = { _id: day12Id, ...day12Input, __v: 0 };
   const technologies = [
     {
       id: "javascript",
@@ -406,6 +417,25 @@
               }
             ])
         ]
+      }, {
+        id: "Day12",
+        label: "Day 12 — MERN Stack Student CRUD Application",
+        tasks: [{
+          id: "App.jsx", filename: day12Files[0], kind: "node-task",
+          label: "Student Management System — React, Express, MongoDB and MVC",
+          path: day12Root + day12Files[0],
+          additionalSources: day12Files.slice(1).map(filename => ({ filename, path: day12Root + filename })),
+          previewUrl: day12Root + "preview/demo/index.html",
+          samples: [
+            ["POST /students/add", 201, { message: "Student added successfully",
+              student: { ...day12Input, _id: day12Id, __v: 0 } }, day12Input],
+            ["GET /students/read", 200, [day12Record]],
+            ["PUT /students/update/:id", 200, { message: "Student updated successfully",
+              student: { ...day12Record, age: 21 } }, { age: 21 }],
+            ["DELETE /students/delete/:id", 200, { message: "Student deleted successfully" }],
+            ["GET /students/read", 200, []]
+          ]
+        }]
       }]
     },
     { id: "expressjs", name: "Express.js", symbol: "Ex", description: "Web framework exercises and API practice.", days: [] },
@@ -733,6 +763,56 @@
     return panel;
   }
 
+  function renderStudentPreview(task) {
+    const panel = element("section", "panel");
+    const header = element("div", "panel-header");
+    header.appendChild(element("strong", "", "Interactive demo · Sample data only · No live MongoDB connection"));
+    const frame = element("iframe", "preview-frame");
+    frame.title = "Student Management System demo";
+    frame.setAttribute("sandbox", "allow-scripts allow-forms");
+    frame.referrerPolicy = "no-referrer";
+    frame.style.height = "460px";
+    // Only this frame receives the port. Never grant same-origin access to the sandbox.
+    frame.addEventListener("load", () => {
+      const key = "learning-hub.day12.students.v1";
+      let records = null;
+      try { records = localStorage.getItem(key); } catch { /* Storage unavailable. */ }
+      const channel = new MessageChannel();
+      channel.port1.onmessage = ({ data }) => {
+        if (!frame.isConnected || typeof data !== "string") return;
+        try { localStorage.setItem(key, data); } catch { /* Continue in memory. */ }
+      };
+      frame.contentWindow.postMessage({ type: "day12-init", records }, "*", [channel.port2]);
+    });
+    frame.src = task.previewUrl;
+    panel.append(header, frame);
+    return panel;
+  }
+
+  function renderStudentGuide(task) {
+    const panel = element("section", "panel");
+    const content = element("div", "react-project-content");
+    const caption = text => content.appendChild(element("p", "command-caption", text));
+    const block = text => content.appendChild(element("pre", "command-block", text));
+    content.appendChild(element("strong", "", "MVC project structure · NODE/Day12"));
+    caption("React renders the views. Express routes send requests to the controller, which reads and writes MongoDB documents through the Mongoose model.");
+    block(day12Files.join("\n"));
+    caption("Run the full application locally with Node.js and MongoDB running on port 27017. In PowerShell from the repository root, use a separate practice database. These session variables override any existing .env settings.");
+    block("cd NODE/Day12/server\nnpm ci\n$env:PORT = '5000'\n$env:MONGO_URI = 'mongodb://127.0.0.1:27017/day12_student_practice'\nnpm start");
+    caption("In a second terminal from the repository root, start React and open the local URL printed by Vite.");
+    block("cd NODE/Day12/client/client\nnpm ci\nnpm run dev");
+    content.appendChild(element("strong", "", "Verified Express and MongoDB responses"));
+    caption("Recorded in an isolated database. For local requests, use http://localhost:5000 and replace :id with the _id returned by POST. The final read confirms deletion.");
+    for (const [endpoint, status, response, body] of task.samples) {
+      caption(endpoint);
+      if (body) block(JSON.stringify(body, null, 2));
+      caption("Response · HTTP " + status);
+      block(JSON.stringify(response, null, 2));
+    }
+    panel.appendChild(content);
+    return panel;
+  }
+
   async function renderCodeTask(tech, day, task, version) {
     addTaskHeading(tech, day, task);
     const isNodeTask = task.kind === "node-task";
@@ -772,7 +852,13 @@
       grid.appendChild(sourcePanel);
 
       if (isNodeTask) {
-        grid.appendChild(renderNodeSample(task));
+        if (task.previewUrl) {
+          app.appendChild(renderStudentPreview(task));
+          grid.style.marginTop = "15px";
+          grid.appendChild(renderStudentGuide(task));
+        } else {
+          grid.appendChild(renderNodeSample(task));
+        }
         app.appendChild(grid);
         return;
       }
