@@ -476,9 +476,7 @@
             }])
         ]
       }]
-    },
-    { id: "expressjs", name: "Express.js", symbol: "Ex", description: "Web framework exercises and API practice.", days: [] },
-    { id: "mongodb", name: "MongoDB", symbol: "DB", description: "Database and data modeling practice.", days: [] }
+    }
   ];
 
   let renderVersion = 0;
