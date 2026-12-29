@@ -5,7 +5,7 @@
   const taskFilesDay1 = ["Task1.html", "Task2.html", "Task3.html", "Task4.html", "Task5.html", "Task6.html", "Task7.html", "Task8.html", "Task9.html", "Task10.html"];
 
   function nodeTask(day, filename, label, supportFiles, commands, samples) {
-    const folder = "NODE/" + day + (day === "Day4" ? "" : "/server");
+    const folder = "NODE/" + day + (["Day4", "Day13"].includes(day) ? "" : "/server");
     const directory = "../" + folder + "/";
     return {
       id: filename,
@@ -88,6 +88,10 @@
   const day12Input = { name: "Demo Student", email: "demo@example.com", age: 20, course: "React" };
   const day12Id = "6b3273a836d1c53758b18885";
   const day12Record = { _id: day12Id, ...day12Input, __v: 0 };
+  // A fresh key for the current PowerShell session keeps practice tokens local.
+  const jwtSetup = 'npm ci\n$env:JWT_SECRET = node -p "require(\'node:crypto\').randomBytes(32).toString(\'hex\')"\n';
+  const jwtHeader = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9";
+  const jwtPayload = "eyJ1c2VySWQiOjEwMSwicm9sZSI6ImFkbWluIiwiaWF0IjoxNzk4NTUzMzM3LCJleHAiOjE3OTg1NTY5Mzd9";
   const technologies = [
     {
       id: "javascript",
@@ -436,6 +440,41 @@
             ["GET /students/read", 200, []]
           ]
         }]
+      }, {
+        id: "Day13",
+        label: "Day 13 — JWT Authentication",
+        tasks: [
+          nodeTask("Day13", "Task1.js", "Identify the Three Parts of a JWT", ["package.json"],
+            jwtSetup + "node Task1.js", [{
+              label: "Static terminal example · Task1.js",
+              body: [
+                "JWT Token: " + jwtHeader + "." + jwtPayload + ".[signature omitted]",
+                "Header: " + jwtHeader, "Payload: " + jwtPayload, "Signature: [omitted]",
+                "Decoded Header: { alg: 'HS256', typ: 'JWT' }",
+                "Decoded Payload: { userId: 101, role: 'admin', iat: 1798553337, exp: 1798556937 }"
+              ].join("\n")
+            }]),
+          nodeTask("Day13", "Task2.js", "Token Verification Middleware",
+            ["middleware/authenticate.js", "package.json"], jwtSetup + "node Task2.js", [
+              { label: "Static terminal example · Task2.js",
+                body: "JWT Token: [omitted]\nServer is running on http://localhost:5000" },
+              { label: "Valid Bearer token · HTTP 200 OK", body: JSON.stringify({
+                message: "Access granted",
+                user: { userId: 101, role: "admin", iat: 1798553338, exp: 1798556938 }
+              }, null, 2) },
+              { label: "No Authorization header · HTTP 401",
+                body: JSON.stringify({ message: "Authorization header is required" }) },
+              { label: "Authorization: Bearer · HTTP 401",
+                body: JSON.stringify({ message: "Token is required" }) },
+              { label: "Authorization: Bearer invalid-demo · HTTP 401",
+                body: JSON.stringify({ message: "Invalid or expired token" }) }
+            ]),
+          nodeTask("Day13", "Task3.js", "generateToken Utility Function",
+            ["utils/generateToken.js", "package.json"], jwtSetup + "node Task3.js", [{
+              label: "Static terminal example · Task3.js",
+              body: "JWT Token: [omitted]\nDecoded Payload: { id: 1, name: 'user', iat: 1798553337, exp: 1798726137 }"
+            }])
+        ]
       }]
     },
     { id: "expressjs", name: "Express.js", symbol: "Ex", description: "Web framework exercises and API practice.", days: [] },
@@ -673,7 +712,18 @@
       const isDay5 = task.path.startsWith("../NODE/Day5/");
       const isDay8 = task.path.startsWith("../NODE/Day8/");
       const isDay9 = task.path.startsWith("../NODE/Day9/");
-      if (task.path.startsWith("../NODE/Day10/")) {
+      if (task.path.startsWith("../NODE/Day13/")) {
+        const note = text => content.appendChild(element("p", "command-caption", text));
+        note("Verified static examples using fictional data. Signatures are omitted. The commands below generate a temporary JWT_SECRET for this PowerShell session. Keep tokens and keys private.");
+        if (task.filename === "Task1.js") {
+          note("The header identifies HS256. The payload contains the claims. The signature lets a verifier check both parts with the shared key. Decoding alone does not verify the signature.");
+        } else if (task.filename === "Task2.js") {
+          note("Run the commands below and leave the server running. In Thunder Client, create a GET request to http://localhost:5000/profile. Under Headers, set Authorization to Bearer followed by one space and the token printed by Task2.js. Click Send.");
+          note("The authenticate middleware verifies HS256, assigns the decoded claims to req.user and calls next(). Compare the user object below. Send three more requests by removing the header, setting it to Bearer alone, then setting it to Bearer invalid-demo. Stop the server with Ctrl+C.");
+        } else {
+          note("generateToken signs with HS256 using process.env.JWT_SECRET. Subtract iat (issued at) from exp (expiration) to verify the lifetime of 172,800 seconds, or two days.");
+        }
+      } else if (task.path.startsWith("../NODE/Day10/")) {
         if (task.filename === "index.js") {
           content.appendChild(element("p", "command-caption", "Use only a demo password here. Before saving a password, hash it and store only the result. If the database leaks, an attacker must guess passwords instead of reading them directly."));
           content.appendChild(element("p", "command-caption", "With saltRounds set to 10, bcrypt generates a fresh random salt for each hash. The same password produces a different hash on each run. bcrypt.compare reads the salt and cost from the stored hash to verify the password."));
